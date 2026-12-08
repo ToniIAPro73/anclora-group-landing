@@ -1,6 +1,7 @@
 import type { Product } from '../data/products'
 import { ecosystemLines } from '../data/ecosystem'
 import { useLocale } from '../i18n/useLocale'
+import { resetPointer, trackPointer } from '../lib/pointerLight'
 
 interface ProductCardProps {
   product: Product
@@ -8,9 +9,11 @@ interface ProductCardProps {
   /** 'card' (panel independiente) o 'cell' (celda plana dentro del chasis
       de productos, sin borde ni sombra propios). */
   variant?: 'card' | 'cell'
+  /** Número de serie de la celda dentro del chasis. */
+  serial?: number
 }
 
-export default function ProductCard({ product, ctaLabel, variant = 'card' }: ProductCardProps) {
+export default function ProductCard({ product, ctaLabel, variant = 'card', serial }: ProductCardProps) {
   const { t } = useLocale()
   const line = ecosystemLines.find((candidate) => candidate.id === product.lineId)
   const lineCopy = line ? t.ecosystem.lines[line.id] : undefined
@@ -19,7 +22,17 @@ export default function ProductCard({ product, ctaLabel, variant = 'card' }: Pro
   const status = productCopy?.status ?? product.status
 
   return (
-    <article className={variant === 'cell' ? 'product-card product-card--cell' : 'product-card'}>
+    <article
+      className={variant === 'cell' ? 'product-card product-card--cell fx-card fx-card--quiet' : 'product-card'}
+      onPointerMove={variant === 'cell' ? trackPointer : undefined}
+      onPointerLeave={variant === 'cell' ? resetPointer : undefined}
+    >
+      {serial !== undefined && (
+        // El número ya no va en ::before: lo usa el bisel de .fx-card.
+        <span className="product-card__serial mono" aria-hidden="true">
+          {String(serial).padStart(2, '0')}
+        </span>
+      )}
       <div className="product-card__head">
         {line && <p className="product-card__category mono">{lineCopy?.name ?? line.name}</p>}
         {status && (

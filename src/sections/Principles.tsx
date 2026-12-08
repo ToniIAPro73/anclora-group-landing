@@ -1,13 +1,15 @@
 import { useLocale } from '../i18n/useLocale'
 import SectionHeader from '../components/SectionHeader'
 import { useRevealOnScroll } from '../hooks/useRevealOnScroll'
+import SectionBackground from '../components/SectionBackground'
 
 export default function Principles() {
   const { t } = useLocale()
   const revealRef = useRevealOnScroll<HTMLDivElement>()
 
   return (
-    <section id="principles" className="section section--surface principles-canvas">
+    <section id="principles" className="section section--surface principles-canvas has-section-bg">
+      <SectionBackground name="principios" />
       <div className="container">
         <SectionHeader title={t.principles.title} />
         <div ref={revealRef} className="principles-matrix is-reveal-group is-reveal-group--stagger">

@@ -1,0 +1,17 @@
+/* Cristal líquido (GlassCard, MIT, bilalgursen/liquid-glass @ 288d8fc).
+   Tailwind v4 sin preflight y limitado a la carpeta del motor: no genera
+   utilidades a partir del resto de la landing ni pisa layout.css ni
+   @anclora/design-system. Se carga solo con la placa de cristal del Hero
+   (import diferido desde 768 px). */
+@import 'tailwindcss/theme.css' layer(theme) source(none);
+@import 'tailwindcss/utilities.css' source(none);
+
+@source '../components/liquid-glass';
+@source inline("rounded-[14px]");
+
+/* La landing es dueña de .container y .grid (layout.css). */
+@source not inline("container grid");
+
+/* Group es solo oscuro: el respaldo de GlassCard (sin WebGL2) debe ser
+   oscuro aunque el sistema operativo esté en modo claro. */
+@custom-variant dark (&:where(*));

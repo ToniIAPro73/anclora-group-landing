@@ -5,7 +5,8 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 import tseslint from 'typescript-eslint'
 
 export default tseslint.config(
-  { ignores: ['dist'] },
+  // Motor de cristal copiado sin editar (MIT, bilalgursen/liquid-glass @ 288d8fc)
+  { ignores: ['dist', 'src/components/liquid-glass'] },
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     files: ['**/*.{ts,tsx}'],

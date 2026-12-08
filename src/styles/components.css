@@ -16,6 +16,12 @@
   padding-block: var(--space-2);
 }
 
+.site-header__logo {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
 .site-header__logo img {
   height: 40px;
   width: auto;
@@ -91,7 +97,7 @@
   align-items: center;
   justify-content: center;
   background: transparent;
-  border: var(--border-subtle);
+  border: 1px solid var(--border-control);
   border-radius: var(--radius-control);
   color: var(--white-deck);
   cursor: pointer;
@@ -165,7 +171,7 @@
 .language-switcher select {
   background: transparent;
   color: var(--white-deck);
-  border: var(--border-subtle);
+  border: 1px solid var(--border-control);
   border-radius: var(--radius-control);
   min-height: 44px;
   padding: 0 var(--space-2);
@@ -277,8 +283,11 @@
 }
 
 .product-card__cta {
+  display: inline-flex;
+  align-items: center;
   align-self: flex-start;
-  padding: 4px 0;
+  justify-self: start;
+  min-height: 44px;
   color: var(--signal-blue);
   font-weight: 600;
   font-size: 0.875rem;
@@ -329,15 +338,19 @@
 
 .site-footer__legal {
   margin-top: var(--space-4);
-  padding-top: var(--space-4);
+  padding-top: var(--space-3);
   border-top: var(--border-subtle);
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-3);
+  column-gap: var(--space-3);
 }
 
 .site-footer__legal a,
 .site-footer__legal button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
   background: none;
   border: none;
   padding: 0;
@@ -363,6 +376,12 @@
   gap: var(--space-2);
   color: var(--harbor-mist);
   font-size: 0.8125rem;
+}
+
+.site-footer__meta a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
 
 .site-footer__trust {
@@ -416,7 +435,6 @@
   }
 
   .cookie-banner__actions .btn {
-    min-height: 40px;
     padding-inline: var(--space-2);
   }
 }
@@ -436,6 +454,7 @@
 }
 
 .cookie-banner__more {
+  min-height: 44px;
   background: none;
   border: none;
   padding: 0;
@@ -535,9 +554,17 @@
   justify-content: flex-end;
 }
 
+.ac-app-shell__skip-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
 /* Legal pages */
 .legal-page__back {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   margin-bottom: var(--space-4);
   color: var(--signal-blue);
   font-weight: 600;
@@ -580,18 +607,20 @@
 }
 
 .section-nav__btn {
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  border: 1px solid rgba(108, 99, 255, 0.35);
-  background: rgba(108, 99, 255, 0.12);
+  /* El botón flota sobre cualquier contenido (también el retrato claro): fondo
+     y halo navy mantienen el borde de control a 3:1. */
+  border: 1px solid var(--border-control);
+  background: linear-gradient(rgba(108, 99, 255, 0.12), rgba(108, 99, 255, 0.12)), rgb(10 31 61 / 0.9);
   color: rgba(248, 250, 252, 0.75);
   backdrop-filter: blur(25px);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 0 0 5px rgb(10 31 61 / 0.92), 0 10px 30px rgba(0, 0, 0, 0.2);
   transition: all 0.3s ease;
   cursor: pointer;
 }

@@ -6,6 +6,7 @@ import './styles/globals.css'
 import './styles/layout.css'
 import './styles/components.css'
 import './styles/sections.css'
+import './styles/effects.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

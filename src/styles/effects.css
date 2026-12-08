@@ -1,0 +1,144 @@
+/* Anatomía de tarjeta común a cristal y CSS: bisel cónico en ::before, foco
+   que sigue al puntero en ::after y contenido por encima. Sin background,
+   border ni box-shadow en el propio elemento: en una superficie de cristal
+   los dibuja el motor (GlassCard), y en las de CSS los pone su modificador. */
+
+@property --fx-beam {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 145deg;
+}
+
+.fx-card {
+  --acc: 95 168 255; /* Signal Blue */
+  --mx: 50%;
+  --my: 20%;
+}
+
+/* Bisel: anillo de 1,25 px recortado con máscara; gira solo en hover o foco */
+.fx-card::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  z-index: 1;
+  border-radius: inherit;
+  padding: 1.25px;
+  pointer-events: none;
+  opacity: 0.3;
+  transition: opacity var(--dur-base) var(--ease-out);
+  background: conic-gradient(
+    from var(--fx-beam),
+    rgb(var(--acc) / 0.12),
+    transparent 150deg,
+    rgb(var(--acc) / 0.85) 245deg,
+    rgb(229 231 235 / 0.9) 280deg,
+    rgb(108 99 255 / 0.7) 315deg,
+    rgb(var(--acc) / 0.12)
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+/* Foco radial de 240 px que sigue al puntero */
+.fx-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  border: 1px solid rgb(var(--acc) / 0.28);
+  background: radial-gradient(240px circle at var(--mx) var(--my), rgb(229 231 235 / 0.1), rgb(var(--acc) / 0.07) 42%, transparent 74%);
+  transition: border-color var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out);
+}
+
+.fx-card__body {
+  position: relative;
+  z-index: 2;
+}
+
+/* Corrección 1: la animación va en el pseudo-elemento, que es quien lleva --fx-beam */
+.fx-card:is(:hover, :focus-within)::before {
+  opacity: 0.9;
+  animation: fx-beam 2.8s linear infinite;
+}
+
+.fx-card:is(:hover, :focus-within)::after {
+  border-color: rgb(var(--acc) / 0.7);
+  box-shadow: 0 0 26px -10px rgb(var(--acc) / 0.6);
+}
+
+/* Variante discreta (carriles y filas de producto): el bisel y el foco solo
+   aparecen en la pieza con hover o foco. */
+.fx-card--quiet:not(:hover, :focus-within)::before,
+.fx-card--quiet:not(:hover, :focus-within)::after {
+  opacity: 0;
+}
+
+.fx-card--quiet::after {
+  transition: opacity var(--dur-base) var(--ease-out), border-color var(--dur-base) var(--ease-out);
+}
+
+/* Fondos propios de Group (D3): A, red de nodos; B, capas. Van en un elemento
+   real para que el cristal pueda verlos. */
+.has-section-bg {
+  position: relative;
+  isolation: isolate;
+}
+
+.section-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(48% 60% at 12% 20%, rgba(95, 168, 255, 0.06), transparent 70%),
+    radial-gradient(44% 60% at 92% 80%, rgba(108, 99, 255, 0.05), transparent 72%),
+    var(--section-art);
+  background-position: center top;
+  background-repeat: no-repeat, no-repeat, repeat-y;
+  background-size: auto, auto, 1440px auto;
+}
+
+@media (min-width: 1441px) {
+  .section-bg {
+    background-size: auto, auto, 100% auto;
+  }
+}
+
+.section-bg--evidencia { --section-art: url('/backgrounds/evidencia.svg'); }
+.section-bg--ecosistema { --section-art: url('/backgrounds/ecosistema.svg'); }
+.section-bg--productos { --section-art: url('/backgrounds/productos.svg'); }
+.section-bg--fundador { --section-art: url('/backgrounds/fundador.svg'); }
+.section-bg--principios { --section-art: url('/backgrounds/principios.svg'); }
+.section-bg--contacto { --section-art: url('/backgrounds/contacto.svg'); }
+
+/* Inclinación contenida (retrato y cierre de contacto) */
+.fx-tilt {
+  transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(var(--sc, 1));
+  transition: transform var(--dur-base) var(--ease-out);
+}
+
+.fx-tilt:is(:hover, :focus-within) {
+  --sc: 1.01;
+}
+
+@keyframes fx-beam {
+  to {
+    --fx-beam: 505deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-card,
+  .fx-card::before,
+  .fx-card::after {
+    animation: none !important;
+    transition: none;
+  }
+
+  .fx-tilt {
+    transform: none;
+  }
+}

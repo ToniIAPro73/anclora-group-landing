@@ -12,7 +12,9 @@
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background-image: url('/background-hero.png');
+  /* WebP equivalente (109 kB frente a 1,7 MB); el PNG original se conserva en
+     public/. Con url(), no image-set(): el motor de cristal no lo lee. */
+  background-image: url('/background-hero.webp');
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -112,6 +114,19 @@
   max-width: 56ch;
 }
 
+/* Borde de control de @anclora/design-system (no se redefine). Solo en el Hero
+   durante el piloto. El halo navy mantiene el borde a 3:1 donde el anillo pasa
+   tras el botón; un relleno no sirve, porque el brillo queda por fuera. */
+.hero .btn-secondary {
+  --hero-btn-halo: 0 0 12px 4px rgb(10 31 61 / 0.85);
+  border-color: var(--border-control);
+  box-shadow: var(--hero-btn-halo);
+}
+
+.hero .btn-secondary:hover {
+  box-shadow: var(--glow-signal), var(--hero-btn-halo);
+}
+
 .hero__actions {
   display: flex;
   flex-wrap: wrap;
@@ -119,9 +134,23 @@
   gap: var(--space-2);
 }
 
+/* Velo inferior. Antes era .hero::after; ahora es un elemento real
+   (.hero__veil) para que el cristal de la placa vea lo mismo que la pantalla. */
+.hero__veil {
+  display: none;
+}
+
+/* Escritorio: la placa ocupa todo el ancho; la leyenda cabe en una línea y
+   el Hero entra entero también a 1366×630. */
 @media (min-width: 1100px) {
-  .hero::after {
-    content: '';
+  .hero__plate .hero__status-caption {
+    max-width: none;
+  }
+}
+
+@media (min-width: 1100px) {
+  .hero__veil {
+    display: block;
     position: absolute;
     right: 0;
     bottom: 0;
@@ -137,25 +166,31 @@
   }
 }
 
-/* Franja de estado — una sola línea de leyenda centrada al pie del hero. La
-   línea superior lleva un destello de oro Anclora: énfasis premium mínimo,
-   uso restringido según el brand book (sección 5.4). Los números del anillo
-   ya no se repiten aquí: el anillo es la leyenda. */
+/* Leyenda del anillo al pie del hero, sobre una placa: cristal esmerilado
+   desde 768 px (HeroGlassPlate) y CSS por debajo o sin cristal todavía. El oro
+   Anclora queda en los números (brand book, sección 5.4). Los números del
+   anillo no se repiten aquí: el anillo es la leyenda. */
 .hero__status {
   position: relative;
   z-index: 1;
-  margin-top: var(--space-4);
-  padding-top: var(--space-3);
+  margin-top: var(--space-3);
 }
 
-.hero__status::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(197, 160, 89, 0.4) 30%, rgba(197, 160, 89, 0.4) 70%, transparent);
+/* Sin background, border ni box-shadow aquí: en la placa de cristal los
+   dibuja el motor. Bisel y foco: .fx-card (effects.css). */
+.hero__plate {
+  border-radius: 14px;
+  padding: var(--space-2) var(--space-3);
+}
+
+.hero__plate--css {
+  position: relative;
+  isolation: isolate;
+  /* Mismo borde de 1 px que el host de GlassCard: sin salto al llegar el
+     cristal y con la misma altura que el panel anterior (encuadre intacto). */
+  border: 1px solid transparent;
+  background: linear-gradient(180deg, rgba(10, 31, 61, 0.74), rgba(10, 31, 61, 0.58));
+  box-shadow: 0 20px 40px -24px rgba(0, 0, 0, 0.5);
 }
 
 .hero__status-caption {
@@ -206,7 +241,13 @@
     font-size: clamp(2.25rem, 3.5vw + 1rem, 3.75rem);
   }
   .hero__status {
-    margin-top: var(--space-3);
+    margin-top: var(--space-2);
+  }
+  .hero__plate {
+    padding: 12px var(--space-3);
+  }
+  .hero__status-caption {
+    margin-bottom: var(--space-1);
   }
 }
 
@@ -311,15 +352,9 @@
 @media (max-width: 1099px) {
   .hero__status {
     margin-top: var(--space-3);
-    padding: var(--space-3);
-    border-radius: 18px;
-    background: linear-gradient(180deg, rgba(10, 31, 61, 0.74), rgba(10, 31, 61, 0.58));
-    border: 1px solid rgba(197, 160, 89, 0.22);
-    box-shadow: 0 20px 40px -24px rgba(0, 0, 0, 0.5);
   }
-
-  .hero__status::before {
-    display: none;
+  .hero__plate {
+    padding: var(--space-3);
   }
 }
 
@@ -511,15 +546,11 @@
   padding-block: var(--space-2);
 }
 
-.ecosystem-rail-list::before,
-.ecosystem-rail-list::after {
+.ecosystem-rail-list::before {
   content: '';
   position: absolute;
   pointer-events: none;
   z-index: -1;
-}
-
-.ecosystem-rail-list::before {
   top: var(--space-3);
   bottom: var(--space-3);
   left: 18px;
@@ -527,45 +558,19 @@
   background: linear-gradient(180deg, transparent, rgba(95, 168, 255, 0.36) 10%, rgba(197, 160, 89, 0.38) 50%, rgba(95, 168, 255, 0.28) 90%, transparent);
 }
 
-.ecosystem-rail-list::after {
-  inset: -18px -12px;
-  background:
-    linear-gradient(rgba(95, 168, 255, 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(95, 168, 255, 0.035) 1px, transparent 1px),
-    radial-gradient(42% 60% at 4% 28%, rgba(95, 168, 255, 0.09), transparent 68%),
-    radial-gradient(44% 70% at 100% 72%, rgba(197, 160, 89, 0.08), transparent 72%);
-  background-size: 48px 48px, 48px 48px, auto, auto;
-  mask-image: linear-gradient(90deg, black, rgba(0, 0, 0, 0.72) 68%, transparent);
-}
-
 .ecosystem-rail {
   position: relative;
   display: grid;
   grid-template-columns: 38px minmax(0, 1fr);
   gap: var(--space-2) var(--space-3);
-  padding-block: var(--space-3);
-  transition: transform var(--dur-base) var(--ease-out), background var(--dur-base) var(--ease-out);
-}
-
-.ecosystem-rail::before {
-  content: '';
-  position: absolute;
-  inset: 6px 0;
+  padding: var(--space-3) var(--space-2);
+  margin-inline: calc(-1 * var(--space-2));
   border-radius: var(--radius-card);
-  background: linear-gradient(90deg, rgba(95, 168, 255, 0.055), rgba(229, 231, 235, 0.018) 42%, transparent 82%);
-  opacity: 0;
-  transform: scaleX(0.985);
-  transform-origin: left;
-  transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out);
+  transition: transform var(--dur-base) var(--ease-out), background var(--dur-base) var(--ease-out);
 }
 
 .ecosystem-rail:hover {
   transform: translateX(2px);
-}
-
-.ecosystem-rail:hover::before {
-  opacity: 1;
-  transform: scaleX(1);
 }
 
 .ecosystem-rail__node {
@@ -742,18 +747,9 @@
 }
 
 @media (max-width: 767px) {
-  .ecosystem-rail-list::after {
-    inset-inline: -4px;
-    mask-image: linear-gradient(90deg, black, rgba(0, 0, 0, 0.65));
-  }
-
   .ecosystem-rail {
     grid-template-columns: 38px minmax(0, 1fr);
     gap: var(--space-2);
-  }
-
-  .ecosystem-rail::before {
-    inset-inline: -6px;
   }
 
   .ecosystem-rail__products {
@@ -787,7 +783,6 @@
 .products-chassis__flagship {
   display: flex;
   flex-direction: column;
-  counter-reset: flagship;
 }
 
 .products-chassis__flagship > * {
@@ -801,19 +796,18 @@
 }
 
 .products-chassis__flagship .product-card--cell {
-  counter-increment: flagship;
   position: relative;
   padding-left: calc(var(--space-4) + 52px);
 }
 
-.products-chassis__flagship .product-card--cell::before {
-  content: counter(flagship, decimal-leading-zero);
+.product-card__serial.mono {
   position: absolute;
+  z-index: 2;
   left: var(--space-3);
   top: var(--space-4);
   font-family: var(--font-mono);
   font-size: 1.5rem;
-  color: rgba(197, 160, 89, 0.4);
+  color: rgba(197, 160, 89, 0.7);
   line-height: 1;
 }
 
@@ -831,7 +825,7 @@
     padding-left: calc(var(--space-4) + 64px);
   }
 
-  .products-chassis__flagship .product-card--cell::before {
+  .products-chassis__flagship .product-card__serial.mono {
     font-size: 2rem;
     top: var(--space-4);
   }
@@ -1090,7 +1084,7 @@
 }
 
 .founder__lead { grid-area: lead; }
-.founder-portrait { grid-area: portrait; }
+.founder-frame { grid-area: portrait; }
 .founder-signals { grid-area: signals; }
 
 /* V2 — de párrafo plano a declaración con autoridad: regla dorada a la
@@ -1104,10 +1098,24 @@
   padding-left: var(--space-3);
 }
 
+/* El foco y el bisel van por encima de la foto */
+.founder-frame {
+  position: relative;
+  max-width: 380px;
+  border-radius: var(--radius-card);
+}
+
+.founder-frame::after {
+  z-index: 2;
+}
+
+.founder-frame::before {
+  z-index: 3;
+}
+
 .founder-portrait {
   position: relative;
   margin: 0;
-  max-width: 380px;
   background: linear-gradient(160deg, #12294E 0%, var(--anchor-navy) 60%, #0D2444 100%);
   border: var(--border-subtle);
   border-radius: var(--radius-card);
@@ -1233,20 +1241,91 @@
   margin-top: 4px;
 }
 
+/* Escritorio bajo (1366×630): Fundador y Principios se compactan para entrar
+   en una pantalla, sin recortar contenido. */
+@media (min-width: 1100px) and (max-height: 780px) {
+  .founder-canvas,
+  .principles-canvas {
+    padding-block: var(--space-3);
+  }
+
+  .founder-canvas .section-header,
+  .principles-canvas .section-header {
+    margin-bottom: var(--space-3);
+  }
+
+  .founder-frame {
+    max-width: 340px;
+    justify-self: center;
+  }
+
+  .principle {
+    padding-block: var(--space-2);
+  }
+}
+
 /* Contact */
 #contact {
   min-height: calc(100svh - var(--sticky-header-height));
+  display: flex;
+  align-items: center;
+}
+
+#contact .contact {
+  width: 100%;
+}
+
+/* La entrada del cierre solo atenúa: si lo desplazara, el cristal fotografiaría
+   el fondo 16 px fuera de sitio. */
+.contact.is-reveal-group {
+  transform: none;
 }
 
 .contact {
   text-align: center;
-  max-width: 64ch;
+  max-width: calc(760px + 2 * var(--space-3));
   margin-inline: auto;
+}
+
+/* Cierre sobre cristal lente desde 768 px (ContactGlass) y CSS por debajo. Sin
+   background, border ni box-shadow en .contact-card: con cristal los dibuja el
+   motor. */
+.contact-card {
+  border-radius: var(--radius-card);
+  padding: var(--space-6) var(--space-4);
+}
+
+.contact-card--css {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid transparent;
+  background: linear-gradient(180deg, rgba(10, 31, 61, 0.74), rgba(10, 31, 61, 0.58));
+  box-shadow: 0 20px 40px -24px rgba(0, 0, 0, 0.5);
+}
+
+.contact-card__body p {
+  margin-inline: auto;
+}
+
+@media (max-width: 767px) {
+  .contact-card {
+    padding: var(--space-4) var(--space-3);
+  }
+}
+
+@media (min-width: 1100px) and (max-height: 780px) {
+  #contact {
+    padding-block: var(--space-3);
+  }
+
+  .contact-card {
+    padding-block: var(--space-4);
+  }
 }
 
 /* V2 — cierre como portada final: eyebrow de marca + titular a escala
    mayor. Última palabra de la narrativa, no un formulario de contacto. */
-.contact::before {
+.contact-card__body::before {
   content: 'ANCLORA GROUP';
   display: block;
   margin-bottom: var(--space-2);
